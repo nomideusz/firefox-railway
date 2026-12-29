@@ -1,4 +1,13 @@
-FROM linuxserver/firefox:1162.0.1build1-1xtradeb1.2404.1-ls145
+FROM linuxserver/firefox:1162.0.3build1-1xtradeb1.2404.1-ls148
+
+# Fail the build if a security update has not reached the mirror.
+ARG PASSWD_MIN=1:4.17.4-2ubuntu3.2
+ARG SUDO_MIN=1.9.17p2-1ubuntu3.4
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade passwd login.defs sudo \
+ && rm -rf /var/lib/apt/lists/* \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' passwd)" ge "$PASSWD_MIN" \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' sudo)" ge "$SUDO_MIN"
 
 # Firefox runs on Xwayland instead of as a Wayland client. The Selkies 2.3.0 compositor doesn't keep a
 # Wayland client's popups on the screen (selkies-project/selkies#721): a context menu near the right
